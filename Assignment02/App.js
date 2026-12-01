@@ -15,6 +15,35 @@ export default function App() {
   const [hoursWorked, setHoursWorked] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
   const [taxRate, setTaxRate] = useState('');
+  const [pay, setPay] = useState(0);
+  const [overtimePay, setOvertimePay] = useState(0);
+  const [totalPay, setTotalPay] = useState(0);
+  const [tax, setTax] = useState(0);
+
+  const calculatePay = () => {
+    const hours = Number(hoursWorked);
+    const rate = Number(hourlyRate);
+    const taxPercentage = Number(taxRate);
+
+  let regularPay = 0;
+  let extraPay = 0;
+
+  if (hours <= 40) {
+    regularPay = hours * rate;
+  } else {
+    regularPay = 40 * rate;
+    extraPay = (hours - 40) * rate * 1.5;
+  }
+
+  const total = regularPay + extraPay;
+  const taxAmount = regularPay * (taxPercentage / 100);
+
+  setPay(regularPay);
+  setOvertimePay(extraPay)
+  setTotalPay(total);
+  setTax(taxAmount);
+}
+
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -51,7 +80,8 @@ export default function App() {
           keyboardType="decimal-pad"
         />
 
-        <Pressable style={styles.calculateButton}>
+        <Pressable style={styles.calculateButton}
+        onPress={calculatePay}>
             <Text style={styles.buttonText}>Calculate Pay</Text>
         </Pressable>
 
@@ -60,10 +90,10 @@ export default function App() {
       <View style={styles.results}>
         <Text style={styles.resultsTitle}>Results</Text>
 
-        <Text style={styles.resultText}>Pay: $0.00</Text>
-        <Text style={styles.resultText}>Overtime Pay: $0.00</Text>
-        <Text style={styles.resultText}>Total Pay: $0.00</Text>
-        <Text style={styles.resultText}>Tax: $0.00</Text>
+        <Text style={styles.resultText}>Pay: ${pay.toFixed(2)}</Text>
+        <Text style={styles.resultText}>Overtime Pay: ${overtimePay.toFixed(2)}</Text>
+        <Text style={styles.resultText}>Total Pay: ${totalPay.toFixed(2)}</Text>
+        <Text style={styles.resultText}>Tax: ${tax.toFixed(2)}</Text>
       </View>
     </ScrollView>
   );
@@ -139,8 +169,8 @@ const styles = StyleSheet.create({
 
   buttonText: {
   color: '#FFFFFF',
-  frontSize: 16,
-  frontWeight: 'bold',
+  fontSize: 16,
+  fontWeight: 'bold',
   },
 
 });
