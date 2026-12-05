@@ -10,7 +10,7 @@ import {
   Pressable,
 } from 'react-native';
 
-
+//Calculation logic
 export default function App() {
   const [hoursWorked, setHoursWorked] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
@@ -19,6 +19,7 @@ export default function App() {
   const [overtimePay, setOvertimePay] = useState(0);
   const [totalPay, setTotalPay] = useState(0);
   const [tax, setTax] = useState(0);
+  const [currentScreen, setCurrentScreen] = useState('main');
 
   const calculatePay = () => {
     const hours = Number(hoursWorked);
@@ -44,9 +45,13 @@ export default function App() {
   setTax(taxAmount);
 }
 
+//UI for user input
+    if (currentScreen === 'about') {
+        return <AboutScreen onBack={() => setCurrentScreen('main')} />;
+    }
 
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
+    return (
+      <ScrollView contentContainerStyle={styles.container}>
       <StatusBar style="light" />
 
       <Text style={styles.title}>Pay Calculator</Text>
@@ -79,14 +84,14 @@ export default function App() {
           onChangeText={setTaxRate}
           keyboardType="decimal-pad"
         />
-
+//button Calculate Pay
         <Pressable style={styles.calculateButton}
         onPress={calculatePay}>
             <Text style={styles.buttonText}>Calculate Pay</Text>
         </Pressable>
 
       </View>
-
+//Show the result
       <View style={styles.results}>
         <Text style={styles.resultsTitle}>Results</Text>
 
@@ -95,10 +100,38 @@ export default function App() {
         <Text style={styles.resultText}>Total Pay: ${totalPay.toFixed(2)}</Text>
         <Text style={styles.resultText}>Tax: ${tax.toFixed(2)}</Text>
       </View>
+
+        <Pressable
+                style={styles.calculateButton}
+                onPress={() => setCurrentScreen('about')}
+              >
+                <Text style={styles.buttonText}>About</Text>
+              </Pressable>
+
     </ScrollView>
+  );
+
+}
+
+function AboutScreen({ onBack }) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>About</Text>
+
+      <Text style={styles.resultText}>Name: Mohamed Amine OUATAR</Text>
+      <Text style={styles.resultText}>Student ID: 101579629</Text>
+
+      <Pressable
+        style={styles.calculateButton}
+        onPress={onBack}
+      >
+        <Text style={styles.buttonText}>Back to Main</Text>
+      </Pressable>
+    </View>
   );
 }
 
+//Style
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
