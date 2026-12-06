@@ -1,4 +1,4 @@
-
+import 'react-native-gesture-handler';
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -10,16 +10,38 @@ import {
   Pressable,
 } from 'react-native';
 
-//Calculation logic
+//Drawer container
+import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
+
+const Drawer = createDrawerNavigator();
+
+//Drawer page
 export default function App() {
-  const [hoursWorked, setHoursWorked] = useState('');
-  const [hourlyRate, setHourlyRate] = useState('');
-  const [taxRate, setTaxRate] = useState('');
-  const [pay, setPay] = useState(0);
-  const [overtimePay, setOvertimePay] = useState(0);
-  const [totalPay, setTotalPay] = useState(0);
-  const [tax, setTax] = useState(0);
-  const [currentScreen, setCurrentScreen] = useState('main');
+return (
+  <NavigationContainer>
+    <Drawer.Navigator initialRouteName="Pay Calculator">
+      <Drawer.Screen
+        name="Pay Calculator"
+        component={PayCalculatorScreen}
+      />
+      <Drawer.Screen
+        name="About"
+        component={AboutScreen}
+      />
+    </Drawer.Navigator>
+  </NavigationContainer>
+);
+}
+//Calculation logic
+function PayCalculatorScreen({ navigation }) {
+const [hoursWorked, setHoursWorked] = useState('');
+const [hourlyRate, setHourlyRate] = useState('');
+const [taxRate, setTaxRate] = useState('');
+const [pay, setPay] = useState(0);
+const [overtimePay, setOvertimePay] = useState(0);
+const [totalPay, setTotalPay] = useState(0);
+const [tax, setTax] = useState(0);
 
   const calculatePay = () => {
     const hours = Number(hoursWorked);
@@ -46,10 +68,6 @@ export default function App() {
 }
 
 //UI for user input
-    if (currentScreen === 'about') {
-        return <AboutScreen onBack={() => setCurrentScreen('main')} />;
-    }
-
     return (
       <ScrollView contentContainerStyle={styles.container}>
       <StatusBar style="light" />
@@ -84,14 +102,18 @@ export default function App() {
           onChangeText={setTaxRate}
           keyboardType="decimal-pad"
         />
-//button Calculate Pay
+
+{/*button Calculate Pay */}
+
         <Pressable style={styles.calculateButton}
         onPress={calculatePay}>
             <Text style={styles.buttonText}>Calculate Pay</Text>
         </Pressable>
 
       </View>
-//Show the result
+
+{/*Show the result */}
+
       <View style={styles.results}>
         <Text style={styles.resultsTitle}>Results</Text>
 
@@ -100,20 +122,22 @@ export default function App() {
         <Text style={styles.resultText}>Total Pay: ${totalPay.toFixed(2)}</Text>
         <Text style={styles.resultText}>Tax: ${tax.toFixed(2)}</Text>
       </View>
-
+    {/* About button*/}
         <Pressable
-                style={styles.calculateButton}
-                onPress={() => setCurrentScreen('about')}
-              >
-                <Text style={styles.buttonText}>About</Text>
-              </Pressable>
+          style={styles.calculateButton}
+          onPress={() => navigation.navigate('About')}
+        >
+          <Text style={styles.buttonText}>About</Text>
+        </Pressable>
 
     </ScrollView>
   );
 
 }
 
-function AboutScreen({ onBack }) {
+//About Page
+
+function AboutScreen({ navigation  }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>About</Text>
@@ -123,7 +147,7 @@ function AboutScreen({ onBack }) {
 
       <Pressable
         style={styles.calculateButton}
-        onPress={onBack}
+        onPress={() => navigation.navigate('Pay Calculator')}
       >
         <Text style={styles.buttonText}>Back to Main</Text>
       </Pressable>
